@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevChat | Server Side Project TSPK</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Подключаем шрифт для красоты -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div class="chat-container">
+        <!-- Сайдбар со списком пользователей (визуальный) -->
+        <aside class="sidebar">
+            <div class="logo">DevChat TSPK</div>
+            <div class="user-profile">
+                <div class="avatar">YOU</div>
+                <span>Студент 4 курса</span>
+            </div>
+            <div class="users-list">
+                <div class="user-item active">
+                    <div class="status-dot"></div>
+                    <span>Общий чат</span>
+                </div>
+                <div class="user-item">
+                    <div class="status-dot offline"></div>
+                    <span>Преподаватель</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Основная область чата -->
+        <main class="chat-area">
+            <header class="chat-header">
+                <h3># общий-чат</h3>
+                <button class="btn-logout">Выйти</button>
+            </header>
+
+            <!-- Сюда будут подгружаться сообщения -->
+            <div class="messages-box" id="messagesBox">
+                <!-- Пример сообщения (для верстки) -->
+                <div class="message incoming">
+                    <div class="message-info">
+                        <span class="author">Admin</span>
+                        <span class="time">10:00</span>
+                    </div>
+                    <div class="text">Добро пожаловать в чат задания!</div>
+                </div>
+                
+                <div class="message outgoing">
+                    <div class="message-info">
+                        <span class="author">Вы</span>
+                        <span class="time">10:05</span>
+                    </div>
+                    <div class="text">Принято, начинаю разработку.</div>
+                </div>
+            </div>
+
+            <!-- Форма отправки -->
+            <form class="input-area" id="chatForm">
+                <input type="text" name="message" placeholder="Введите сообщение..." required autocomplete="off">
+                <button type="submit">➤</button>
+            </form>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+	
+	<style>
+	
+		:root {
+    --bg-color: #0f172a;
+    --sidebar-bg: #1e293b;
+    --chat-bg: #0f172a;
+    --msg-incoming: #334155;
+    --msg-outgoing: #3b82f6;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.chat-container {
+    width: 90%;
+    max-width: 1200px;
+    height: 85vh;
+    background: rgba(30, 41, 59, 0.7);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    display: flex;
+    overflow: hidden;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+/* Sidebar */
+.sidebar {
+    width: 280px;
+    background: rgba(15, 23, 42, 0.5);
+    border-right: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.logo { font-size: 1.5rem; font-weight: 700; color: var(--msg-outgoing); margin-bottom: 30px; }
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    margin-bottom: 20px;
+}
+
+.avatar {
+    width: 40px; height: 40px;
+    background: var(--msg-outgoing);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; font-weight: bold;
+}
+
+.users-list .user-item {
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 10px;
+    color: var(--text-muted);
+    transition: 0.3s;
+}
+
+.users-list .user-item:hover, .users-list .user-item.active {
+    background: rgba(255,255,255,0.05);
+    color: var(--text-main);
+}
+
+.status-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
+.status-dot.offline { background: #64748b; }
+
+/* Chat Area */
+.chat-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: rgba(15, 23, 42, 0.3);
+}
+
+.chat-header {
+    padding: 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    display: flex; justify-content: space-between; align-items: center;
+}
+
+.btn-logout {
+    background: transparent; border: 1px solid #ef4444; color: #ef4444;
+    padding: 5px 15px; border-radius: 5px; cursor: pointer;
+}
+
+/* Messages */
+.messages-box {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* Скроллбар */
+.messages-box::-webkit-scrollbar { width: 6px; }
+.messages-box::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+
+.message {
+    max-width: 70%;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    position: relative;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.message.incoming {
+    align-self: flex-start;
+    background: var(--msg-incoming);
+    border-bottom-left-radius: 2px;
+}
+
+.message.outgoing {
+    align-self: flex-end;
+    background: var(--msg-outgoing);
+    border-bottom-right-radius: 2px;
+}
+
+.message-info {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 4px;
+    display: flex; justify-content: space-between; gap: 10px;
+}
+
+/* Input Area */
+.input-area {
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.5);
+    display: flex;
+    gap: 10px;
+}
+
+.input-area input {
+    flex: 1;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 12px 20px;
+    border-radius: 25px;
+    color: white;
+    outline: none;
+}
+
+.input-area input:focus { border-color: var(--msg-outgoing); }
+
+.input-area button {
+    background: var(--msg-outgoing);
+    border: none;
+    width: 45px; height: 45px;
+    border-radius: 50%;
+    color: white;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.input-area button:hover { transform: scale(1.1); }
+
+/* Mobile */
+@media (max-width: 768px) {
+    .sidebar { display: none; }
+    .chat-container { width: 100%; height: 100vh; border-radius: 0; border: none; }
+}
+	
+	</style>
+	
+</body>
+</html>
