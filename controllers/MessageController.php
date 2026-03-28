@@ -1,11 +1,19 @@
 <?php
 
+// CORS заголовки
+header('Access-Control-Allow-Origin: http://127.0.0.1:8000');
+header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+header('Access-Control-Allow-Headers: Content-Type, Authorization');
+header('Access-Control-Allow-Credentials: true');
 header('Content-Type: application/json');
 
-include_once '../config/database.php';
-include_once '../models/Message.php';
+// Используем абсолютные пути для включения файлов
+include_once __DIR__ . '/../config/database.php';
+include_once __DIR__ . '/../models/Message.php';
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 if(!isset($_SESSION['user_id'])) {
     echo json_encode(array("success" => false, "message" => "Unauthorized"));
@@ -62,20 +70,37 @@ if($_SERVER['REQUEST_METHOD'] == 'POST') {
         
         if($_GET['action'] == 'get_all') {
             
-            $stmt = $message->readAll();
+            $result = $message->readAll();
             $messages_arr = array();
             
-            while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-                extract($row);
-                $message_item = array(
-                    "id" => $id,
-                    "user_id" => $user_id,
-                    "username" => $username,
-                    "message" => $message,
-                    "created_at" => date('H:i', strtotime($created_at)),
-                    "is_own" => ($user_id == $_SESSION['user_id'])
-                );
-                array_push($messages_arr, $message_item);
+            // Обрабатываем результат в зависимости от типа
+            if ($result instanceof \PDOStatement) {
+                // PDO результат
+                while ($row = $result->fetch(PDO::FETCH_ASSOC)) {
+                    extract($row);
+                    $message_item = array(
+                        "id" => $id,
+                        "user_id" => $user_id,
+                        "username" => $username,
+                        "message" => $message,
+                        "created_at" => date('H:i', strtotime($created_at)),
+                        "is_own" => ($user_id == $_SESSION['user_id'])
+                    );
+                    array_push($messages_arr, $message_item);
+                }
+            } else {
+                // DatabaseFallback результат (массив)
+                foreach ($result as $row) {
+                    $message_item = array(
+                        "id" => $row['id'],
+                        "user_id" => $row['user_id'],
+                        "username" => $row['username'],
+                        "message" => $row['message'],
+                        "created_at" => date('H:i', strtotime($row['created_at'])),
+                        "is_own" => ($row['user_id'] == $_SESSION['user_id'])
+                    );
+                    array_push($messages_arr, $message_item);
+                }
             }
             
             echo json_encode(array(
@@ -87,20 +112,37 @@ if($_SERVER['REQUEST_METHOD'] == 'POST') {
             
             if(isset($_GET['last_id'])) {
                 $last_message_id = $_GET['last_id'];
-                $stmt = $message->getNewMessages($last_message_id);
+                $result = $message->getNewMessages($last_message_id);
                 $messages_arr = array();
                 
-                while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-                    extract($row);
-                    $message_item = array(
-                        "id" => $id,
-                        "user_id" => $user_id,
-                        "username" => $username,
-                        "message" => $message,
-                        "created_at" => date('H:i', strtotime($created_at)),
-                        "is_own" => ($user_id == $_SESSION['user_id'])
-                    );
-                    array_push($messages_arr, $message_item);
+                // Обрабатываем результат в зависимости от типа
+                if ($result instanceof \PDOStatement) {
+                    // PDO результат
+                    while ($row = $result->fetch(PDO::FETCH_ASSOC)) {
+                        extract($row);
+                        $message_item = array(
+                            "id" => $id,
+                            "user_id" => $user_id,
+                            "username" => $username,
+                            "message" => $message,
+                            "created_at" => date('H:i', strtotime($created_at)),
+                            "is_own" => ($user_id == $_SESSION['user_id'])
+                        );
+                        array_push($messages_arr, $message_item);
+                    }
+                } else {
+                    // DatabaseFallback результат (массив)
+                    foreach ($result as $row) {
+                        $message_item = array(
+                            "id" => $row['id'],
+                            "user_id" => $row['user_id'],
+                            "username" => $row['username'],
+                            "message" => $row['message'],
+                            "created_at" => date('H:i', strtotime($row['created_at'])),
+                            "is_own" => ($row['user_id'] == $_SESSION['user_id'])
+                        );
+                        array_push($messages_arr, $message_item);
+                    }
                 }
                 
                 echo json_encode(array(

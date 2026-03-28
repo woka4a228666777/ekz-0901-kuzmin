@@ -24,4 +24,4 @@ try {
 }
 
 echo "🎯 Для запуска сервера используйте: C:\\PHP\\php.exe -S localhost:8000\n";
-?>git init
+?>

@@ -1,9 +1,15 @@
 <?php
 
+// CORS заголовки
+header('Access-Control-Allow-Origin: http://127.0.0.1:8000');
+header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+header('Access-Control-Allow-Headers: Content-Type, Authorization');
+header('Access-Control-Allow-Credentials: true');
 header('Content-Type: application/json');
 
-include_once '../config/database.php';
-include_once '../models/User.php';
+// Используем абсолютные пути для включения файлов
+include_once __DIR__ . '/../config/database.php';
+include_once __DIR__ . '/../models/User.php';
 
 $database = new Database();
 $db = $database->getConnection();
@@ -24,7 +30,9 @@ if($_SERVER['REQUEST_METHOD'] == 'POST') {
                 
                 if(!$user->usernameExists()) {
                     if($user->register()) {
-                        session_start();
+                        if (session_status() === PHP_SESSION_NONE) {
+                            session_start();
+                        }
                         $_SESSION['user_id'] = $user->id;
                         $_SESSION['username'] = $user->username;
                         
@@ -53,7 +61,9 @@ if($_SERVER['REQUEST_METHOD'] == 'POST') {
                 $user->password = $data->password;
                 
                 if($user->login()) {
-                    session_start();
+                    if (session_status() === PHP_SESSION_NONE) {
+                        session_start();
+                    }
                     $_SESSION['user_id'] = $user->id;
                     $_SESSION['username'] = $user->username;
                     
@@ -74,7 +84,9 @@ if($_SERVER['REQUEST_METHOD'] == 'POST') {
             
         } elseif($data->action == 'logout') {
             
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) {
+                session_start();
+            }
             session_unset();
             session_destroy();
             
